@@ -6,11 +6,12 @@ import { pathToFileURL } from 'node:url';
 import { calendar, dayDetails } from '../inspection/calendar.js';
 import { exportCalendar } from '../inspection/workload-export.js';
 import { maintenance } from '../inspection/maintenance.js';
+import { reviewEvidence, reviewPage, reviewQueueView } from '../inspection/review.js';
 import { Denied, need } from './rules.js';
 import { openBook } from './storage.js';
 import { caseDetails, catalogs, download, events, fieldHistory, manifest, patrol, town } from './views.js';
 
-const front = /^\/(?:field\/[AB]1|town|audit|case|coordination|calendar)?$/;
+const front = /^\/(?:field\/[AB]1|town|audit|case|coordination|calendar|review|period|recheck)?$/;
 const script = /^\/chunks\/[a-zA-Z0-9_-]+\.js$/;
 
 function send(res, data, status = 200, type = 'application/json', extra = {}) {
@@ -75,6 +76,16 @@ function query(book, req, res, path, params) {
   }));
   if (path === '/api/events') return send(res, events(state, {
     version: number(params,'version'), after: number(params,'after'), take: number(params,'take'), reach: params.get('reach'),
+  }));
+  if (path === '/api/review' || path === '/api/period') return send(res, reviewPage(state, {
+    month: number(params,'month'), system: params.get('system'), village: params.get('village'), reach: params.get('reach'),
+  }));
+  if (path === '/api/review-evidence' || path === '/api/period-evidence') return send(res, reviewEvidence(state, {
+    month: number(params,'month'), system: params.get('system'), village: params.get('village'),
+    reach: params.get('reach'), after: number(params,'after'), take: number(params,'take'),
+  }));
+  if (path === '/api/review-queue') return send(res, reviewQueueView(state, {
+    month: number(params,'month'), system: params.get('system'), village: params.get('village'), reach: params.get('reach'),
   }));
   throw new Denied('path', '未找到该入口', 404);
 }

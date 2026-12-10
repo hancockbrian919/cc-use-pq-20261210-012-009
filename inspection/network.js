@@ -30,7 +30,7 @@ export const clocks = {
   monthly: { name: '镇级月排', interval: 30 },
 };
 export const journalLabels = {
-  observe: '登记巡查', assign: '安排维修', repair: '提交实修', verify: '现场复验', sample: '冻结抽查', check:'登记抽查核验', end:'抽查结案',
+  observe: '登记巡查', assign: '安排维修', repair: '提交实修', verify: '现场复验', sample: '冻结抽查', check:'登记抽查核验', end:'抽查结案', review:'登记时段结论',
 };
 
 export function chain(id) {

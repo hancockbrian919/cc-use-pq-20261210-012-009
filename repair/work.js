@@ -2,10 +2,13 @@ import { clocks, holders, indexed, issues, journalLabels } from '../inspection/n
 import { keyFor, restrictions } from '../inspection/status.js';
 import { closeBook, decision } from '../inspection/quarter.js';
 import { draw } from '../inspection/audit.js';
+import { concludeReview, ensureReviewStore, reconcileReviews } from '../inspection/review.js';
 import { count, member, memo, need, requireVersion } from './rules.js';
 
 export function blank() {
-  return { revision: 0, day: 0, nextCase: 1, nextSample: 1, observations: {}, cases: {}, samples: {}, inspections: {}, events: [] };
+  return { revision: 0, day: 0, nextCase: 1, nextSample: 1, nextReview: 1,
+    observations: {}, cases: {}, samples: {}, inspections: {}, events: [],
+    reviews: { units: {}, queue: [], nextOrder: 1 } };
 }
 function authorization(actor, expected) {
   need(actor === expected, 'scope', '该岗位不能办理此动作', 403);
@@ -104,7 +107,7 @@ function sample(state, raw) {
   return { sample: manifest.id, checksum: manifest.checksum, spots: manifest.sample.length };
 }
 
-const commands = { observe, assign, repair, verify, sample, check:decision, end:closeBook };
+const commands = { observe, assign, repair, verify, sample, check:decision, end:closeBook, review:concludeReview };
 
 export function apply(input, raw) {
   requireVersion(raw, input);
@@ -113,10 +116,12 @@ export function apply(input, raw) {
   const command = member(commands, raw.action, '工作动作');
   const note = memo(raw.note, '办理说明');
   const state = structuredClone(input);
+  ensureReviewStore(state);
   const result = command(state, raw);
   state.day = day;
   state.revision++;
   state.events.push({ seq: state.revision, actor: raw.actor, day, action: raw.action,
     label: journalLabels[raw.action], note, ...result });
+  reconcileReviews(state);
   return { state, receipt: { revision: state.revision, action: raw.action, ...result } };
 }

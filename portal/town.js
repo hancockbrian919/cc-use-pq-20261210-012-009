@@ -48,7 +48,8 @@ export async function show(main, signal) {
         reportForm(model,model.coverage,'T1','monthly',commit)), repairFilter(model), coordination(model,commit));
     const refresh = action('刷新镇级工作台');
     refresh.addEventListener('click', () => update().catch(error => feedback.replaceChildren(notice(error.message,true))));
-    region.append(node('div',{ class:'actions' },refresh,jump('渠系协作与工作量','/coordination')));
+    region.append(node('div',{ class:'actions' },refresh,
+      jump('时段恢复核查（按复查月）','/review'),jump('渠系协作与工作量','/coordination')));
     main.replaceChildren(region);
     if (report) feedback.replaceChildren(notice('办理已确认 · 第 ' + report.revision + ' 版'));
   }
